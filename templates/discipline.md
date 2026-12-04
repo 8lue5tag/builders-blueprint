@@ -1,6 +1,6 @@
 # Documentation Discipline
 
-> **Builder's Blueprint discipline v1.0** — template from https://github.com/8lue5tag/builders-blueprint
+> **Builder's Blueprint discipline v1.1** — template from https://github.com/8lue5tag/builders-blueprint
 > Local edits are fine. Keep this line: it lets Claude compare this copy with the current template.
 
 How docs are kept honest in this repo. Portable: the same file goes into every repo that works
@@ -151,8 +151,9 @@ This is the one path a feature travels. The **`builders-blueprint`** skill is th
 middle of it.
 
 ```
-draft    →   PRD    →   BLUEPRINT SESSION   →   build        →   reconcile        →   archive
-z.draft-x    prd-x      (the valve)             00.build-x       (docs updated)       archive/DONE-…
+draft  →  PRD  →  BLUEPRINT SESSION  →  build       →  RELEASE          →  reconcile       →  archive
+z.draft-x  prd-x   (the valve)            00.build-x     (live in prod,     (docs updated)     archive/DONE-…
+                                                         checked)
 ```
 
 1. **Draft.** A rough idea is written as `z.draft-…`. No rules, just thinking.
@@ -169,13 +170,20 @@ z.draft-x    prd-x      (the valve)             00.build-x       (docs updated) 
    `00.build-<feature>.md` and edited alongside the code. UX changes are written into the build
    file's screen list changes. If the repo also keeps a visual design file, screens are assembled
    in a temporary copy of it, never in the main one.
-5. **Reconcile (the gate).** Only when the build is complete and tests pass does the blueprint's
+5. **Release (its own step: never skip it, never assume it).** Whoever releases does so in this
+   repo's way (see `DEPLOYMENT.md`); if the owner releases, Claude asks them to, and waits. Then
+   Claude **checks** it in the deploy system: the release exists and its production deploy
+   succeeded. Until that check passes, the work is not done, whatever the docs, tests or staging
+   say, and Claude says so at the end of every message about it. This applies to every change
+   with a production step, not only features: a fix, a docs rule, or a change to a tool or skill
+   (whose "production" is wherever others get it from, such as its pushed main branch).
+6. **Reconcile (the gate).** Only when the release check passes does the blueprint's
    final step merge the deltas into the living records (`0.PRD.md`, `1.architecture.md`,
    `screens.md`), update any ledgers the feature touched (`STACK.md`, `DEPLOYMENT.md`,
    `ROADMAP.md`, module `AGENTS.md`, SOPs), and, if the repo keeps a visual design file, replace
    the main one with the temporary one. Nothing goes stale, because reality and the docs move
    together.
-6. **Archive.** The `00.build-…` file moves to `x.product/archive/` with a `DONE-` prefix. The
+7. **Archive.** The `00.build-…` file moves to `x.product/archive/` with a `DONE-` prefix. The
    feature is done.
 
 **Why this shape:** the blueprint is the only valve, so it's the only place that writes the living
@@ -215,6 +223,14 @@ principle, why, how to apply. Delete ones that turn out to be wrong.
 staging → test → iterate → *then* commit → deploy to production. "Deploy to staging" never means
 "commit". Reconcile the docs as part of finishing the feature, not before it works. *(Replace this
 order with your team's real one during onboarding.)*
+
+**Never write "live in production" without checking it.** Before any doc says a feature is in
+production, or gives it a production date or version, check the deploy system itself, not memory
+and not what someone said: the release or tag exists, **and** the production deploy for it
+succeeded. Put what you checked beside the claim (the release name and the deploy run). If either
+is missing, write "on staging, waiting for the production release" and tell the owner. Why: the
+reconcile step checks docs against each other, not against reality, so one unchecked "shipped to
+production" line gets copied into every living record and nothing catches it.
 
 ---
 
@@ -479,6 +495,10 @@ things.
 > - Never advance a status to "ready" or "done" before the owner reads it and says yes.
 > - Ship, then document: <your team's order, e.g. code → staging → test → commit → production>.
 >   Commit only when told.
+> - Release is its own step: nothing is done until it's live in production **and checked** (the
+>   release exists, its production deploy succeeded). Until then, end every message about it with
+>   what's still to release. Never write "live in production" without that check; write "on
+>   staging, waiting for the release".
 
 ### B. Add to a main repo that has a firmware repo
 

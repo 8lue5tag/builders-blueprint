@@ -39,6 +39,12 @@ Only if the repo keeps a maintained design file (Pencil, Figma, etc.). Assemble 
 
 The build is **not done** until this checklist is walked. Each item: **update if this feature touched it, else state "no change" explicitly** (don't skip silently).
 
+**First, check where the feature is actually live. Never take it from memory or from what someone said.** Ask the deploy system: does the production release or tag exist, and did its production deploy succeed? (On GitHub, for example: `gh release view <tag>` and the production deploy workflow's run for that tag.) Write the answer into the build file: release name, deploy run, date.
+- **Both yes:** reconcile as shipped to production, with that release and date.
+- **Either no:** every record says "on staging, waiting for the production release", never "live" or a production date. Tell the owner the release is still to do. ROADMAP stays not-yet-shipped, and the build file stays out of the archive until the release is checked.
+
+This check exists because the reconcile compares docs with each other, not with reality. One unchecked "shipped to production" line gets copied into every living record, and nothing else catches it.
+
 | Doc | Reconcile to |
 |---|---|
 | `0.PRD.md` (product) | add/adjust the high-level features this shipped |
@@ -47,7 +53,7 @@ The build is **not done** until this checklist is walked. Each item: **update if
 | **canonical design file** (if any) | **promote the temporary `<app>.wip.<ext>` → replace the canonical design file** (test-gated) |
 | `STACK.md` | new services/plans/costs/secrets |
 | `DEPLOYMENT.md` | new deploy refs/steps/gotchas |
-| `ROADMAP.md` | mark shipped |
+| `ROADMAP.md` | mark shipped, only where the release check above passed |
 | per-module `AGENTS.md` | fold in any implementation changes |
 | `feature-contracts.md` | mark this feature's section shipped (append-only; never rewrite earlier sections) |
 | `c.sop-<role>.md` | update the human process (or "no new SOPs") |
